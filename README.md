@@ -1,4 +1,4 @@
-# Lamarr (SubtitleSync) 1.2.0
+# Lamarr (SubtitleSync) 1.2.1
 
 *Synchronise the YouTube auto-generated timestamps of two language versions of
 the **same** video, so the subtitles of one language fit the runtime of the
@@ -54,10 +54,15 @@ same text, two audio tracks, YouTube auto-timestamps per language.
 ```
 python3 subtitle_sync.py            # English interface (default)
 python3 subtitle_sync.py --lang de  # German interface
+python3 subtitle_sync.py --a de.vtt --b en.vtt          # both paths given, no questions
+python3 subtitle_sync.py --a de.vtt --b en.vtt --force  # and overwrite without asking
+python3 subtitle_sync.py --version
 ```
-It then asks for the two file paths (tip: drag the file into the terminal to
-get the path right). It writes `adjusted_<name>.vtt` next to each source file
-and prints a self-test comparing original and adjusted total durations.
+Without `--a` and `--b` it asks for the two file paths (tip: drag the file into
+the terminal to get the path right). It writes `adjusted_<name>.vtt` next to
+each source file and prints a self-test comparing original and adjusted total
+durations. If an `adjusted_<name>.vtt` is already there, it asks before
+overwriting; `--force` skips that question.
 
 ### Limits (honest)
 This is **not** a general subtitle translator. It applies **one global factor**
@@ -66,7 +71,17 @@ the same text spoken at an evenly different speed (e.g. a cloned TTS voice). For
 **independently timed** subtitles, where blocks drift against each other, the
 result will be off. Use it for the workflow above, not beyond it.
 
+**Pauses between blocks are closed.** Each block starts where the previous one
+ends; only the first keeps its original start. A silent gap in the source is
+gone in the adjusted file, and everything after it comes earlier. The total the
+factor is computed from is the sum of the block durations, not the time from
+the first word to the last. (Named here since 1.2.1; the tool has always worked
+this way.)
+
 Requirements: Python 3, UTF-8 `.vtt` files. No external packages.
+
+Licence: GNU General Public License, version 2. The full text is the file
+`LICENSE` in the repository.
 
 ---
 
@@ -111,11 +126,15 @@ gleicher Text, zwei Tonspuren, YouTube-Auto-Zeitstempel pro Sprache.
 ```
 python3 subtitle_sync.py            # englische Oberfläche (Standard)
 python3 subtitle_sync.py --lang de  # deutsche Oberfläche
+python3 subtitle_sync.py --a de.vtt --b en.vtt          # beide Pfade genannt, keine Fragen
+python3 subtitle_sync.py --a de.vtt --b en.vtt --force  # und überschreiben ohne Rückfrage
+python3 subtitle_sync.py --version
 ```
-Es fragt dann nach den zwei Dateipfaden (Tipp: zieh die Datei ins Terminal,
-dann stimmt der Pfad). Es schreibt `adjusted_<name>.vtt` neben jede Quelldatei
-und gibt einen Selbsttest aus, der Original- und angepasste Gesamtlänge
-vergleicht.
+Ohne `--a` und `--b` fragt es nach den zwei Dateipfaden (Tipp: zieh die Datei
+ins Terminal, dann stimmt der Pfad). Es schreibt `adjusted_<name>.vtt` neben
+jede Quelldatei und gibt einen Selbsttest aus, der Original- und angepasste
+Gesamtlänge vergleicht. Liegt eine `adjusted_<name>.vtt` schon da, fragt es vor
+dem Überschreiben; `--force` überspringt die Frage.
 
 ### Grenzen (ehrlich)
 Das ist **kein** allgemeiner Untertitel-Übersetzer. Es wendet **einen globalen
@@ -125,4 +144,14 @@ eine geklonte TTS-Stimme). Für **unabhängig getimte** Untertitel, deren Blöck
 gegeneinander driften, wird das Ergebnis ungenau. Nutze es für den obigen
 Workflow, nicht darüber hinaus.
 
+**Pausen zwischen den Blöcken werden geschlossen.** Jeder Block beginnt dort,
+wo der vorige endet; nur der erste behält seinen ursprünglichen Beginn. Eine
+stille Lücke in der Quelle ist in der angepassten Datei weg, und alles danach
+kommt früher. Die Gesamtlänge, aus der der Faktor entsteht, ist die Summe der
+Blocklängen, nicht die Zeit vom ersten bis zum letzten Wort. (Hier benannt seit
+1.2.1; gearbeitet hat das Werkzeug schon immer so.)
+
 Voraussetzungen: Python 3, UTF-8-`.vtt`-Dateien. Keine externen Pakete.
+
+Lizenz: GNU General Public License, Version 2. Der volle Text ist die Datei
+`LICENSE` im Repository.

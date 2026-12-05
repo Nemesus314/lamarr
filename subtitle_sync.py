@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 #
-# Lamarr / Version 1.2.0 / 2024–2026 / Nemesus
+# Lamarr / Version 1.2.1 / 2024–2026 / Nemesus
 # ---------------------------------------------------------------------------
 # 20.10.2026 (Neo): Der Name. Hier stand „SubtitleSync / Version 1.1". Das
 # Werkzeug hiess im Ordner laengst Lamarr, im Kopf noch nicht — ein Haus, in dem
@@ -13,6 +13,11 @@
 #   1.2.0  18.10.2026 VTT-Parser robust (ohne Stunden, Cue-Settings, Identifier,
 #                     keine Division durch Null, keine „60.000") — damals ohne
 #                     Nummer ausgeliefert; 20.10.2026 der Name im Kopf.
+#   1.2.1  05.12.2026 Die Meldung zu einem unlesbaren Zeitstempel nennt die
+#                     Datei (bis 1.2.0 nannte sie „A" oder „B"). Die README
+#                     nennt --a, --b, --force, die Lizenz und eine Grenze, die
+#                     es immer gab: Pausen zwischen Bloecken werden geschlossen.
+#                     Die Rechnung ist nicht angefasst (zeuge-lamarr.py, G1–G3).
 #   (--version gibt sie aus; eine Quelle, dieser Kopf, siehe __version__.)
 #
 # DER NAMENSGEBER — bestaetigt von Nemesus am 20.10.2026.
@@ -46,6 +51,9 @@
 #     2) Lead-in/lead-out trimmed: both tracks begin at the first spoken word
 #        and end at the last — so only spoken content is measured and stretched.
 #   Outside this workflow (independently timed subtitles) the result will drift.
+#   05.12.2026 (Neo), named since 1.2.1, true since 2024: pauses between blocks
+#   are closed. Each block starts where the previous one ends (see
+#   create_adjusted_vtt); only the first keeps its original start.
 # ---------------------------------------------------------------------------
 
 import os
@@ -56,7 +64,7 @@ import argparse
 # 20.10.2026 (Neo): Name und Fassung an EINER Stelle; der Kopf oben zitiert sie.
 __title__ = "Lamarr"
 __subtitle__ = "SubtitleSync"
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 # --- Bilingual user-facing strings -----------------------------------------
 MESSAGES = {
@@ -203,7 +211,8 @@ def format_timestamp(seconds):
     return f"{hours:02}:{minutes:02}:{secs:02}.{ms:03}"
 
 
-def count_and_label_blocks(lines, lang_code, lang):
+def count_and_label_blocks(lines, lang_code, lang, path=None):
+    # 05.12.2026 (Neo), 1.2.1: path = die Datei, fuer die Meldung bei einem unlesbaren Zeitstempel.
     block_count = 0
     blocks = []
     block_info = {}
@@ -236,7 +245,9 @@ def count_and_label_blocks(lines, lang_code, lang):
                 settings = (m.group(3) or "").strip()
                 duration = parse_timestamp(end) - parse_timestamp(start)
             except (ValueError, IndexError):
-                sys.exit(msg(lang, "err_timestamp", path=lang_code, line=text))
+                # 05.12.2026 (Neo), 1.2.1: bis 1.2.0 stand hier path=lang_code — die Meldung
+                # sagte „Could not read a timestamp in B." statt die Datei zu nennen.
+                sys.exit(msg(lang, "err_timestamp", path=path or lang_code, line=text))
             total_duration += duration
 
             block_info[block_name] = {
@@ -355,8 +366,8 @@ def main():
     second_lines = read_vtt(second_vtt, lang)
 
     # Language codes A/B are just internal block labels (order-agnostic).
-    first_header, first_blocks, first_info, total_first = count_and_label_blocks(first_lines, "A", lang)
-    second_header, second_blocks, second_info, total_second = count_and_label_blocks(second_lines, "B", lang)
+    first_header, first_blocks, first_info, total_first = count_and_label_blocks(first_lines, "A", lang, first_vtt)
+    second_header, second_blocks, second_info, total_second = count_and_label_blocks(second_lines, "B", lang, second_vtt)
 
     n_first, n_second = len(first_info), len(second_info)
     print(msg(lang, "count_first", n=n_first))
